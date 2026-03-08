@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <style>@import url('https://fonts.googleapis.com/css2?family=Trade+Winds&display=swap');</style>
+    <title>Happy Women's Day!</title>
+    <style>
+        :root {
+            /* my character: Core colors for our character */
+            --skin: #fbd39f;
+            --hair: #3b240e;
+            --eye: #2a1909;
+            --shirt: #2c3e50;
+            --blush: #ff9999;
+            
+            /* Colors for the new title animation */
+            --title-main: #a01040;
+            --title-highlight: #d81b60;
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            /* Changed to a solid dark base so the animated overlay can glow on top of it */
+            background-color: #150608;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        /* "Tap" instruction text */
+        h1#tap-text {
+            position: fixed;
+            bottom: 2rem;
+            margin: 0;
+            color: #d81b60;
+            font-size: 3rem;
+            opacity: 0.7;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 20;
+            text-shadow: 0 0 15px rgba(216, 27, 96, 0.5);
+        }
+
+        #scene {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+        }
+
+        /* =========================================
+           ROOM GLOW & FLICKER SETUP
+           ========================================= */
+        #room-glow {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* A slightly brighter warm red/brown gradient */
+            background: radial-gradient(circle at center, #471e26 0%, transparent 100%);
+            z-index: 0; /* Sits at the very back */
+            pointer-events: none;
+            animation: room-pulse 3s infinite alternate ease-in-out;
+        }
+
+        /* Opacity shifts to mimic candle light */
+        @keyframes room-pulse {
+            0% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+
+        /* =========================================
+           MULTIPLE CANDLES BACKGROUND SETUP 
+           ========================================= */
+        #candle-container {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1; /* Sits just above the room glow */
+        }
+
+        .bg-candle {
+            position: absolute;
+            width: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            will-change: transform;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.8)) blur(1px);
+        }
+
+        .bg-candle svg {
+            width: 100%;
+            height: auto;
+        }
+
+        .css-flame {
+            width: 16px;
+            height: 30px;
+            background: #fff;
+            border-radius: 50% 50% 20% 20%;
+            box-shadow: 0 0 15px 5px #f7ef6f, 0 0 30px 10px #c0752d;
+            margin-bottom: -15px;
+            animation: flicker 0.15s infinite alternate;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) translateY(0); opacity: 0.8; }
+            100% { transform: scale(1.1) translateY(-2px); opacity: 1; }
+        }
+
+        /* =========================================
+           CHARACTER & ASSETS SETUP 
+           ========================================= */
+        #guy {
+            width: 300px;
+            height: 300px;
+            transform: scale(0.3) translateY(200px);
+            transform-origin: 50% 30%;
+            will-change: transform;
+            z-index: 5;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.5));
+        }
+
+        .mouth-kiss, .blush, .eyes-closed { opacity: 0; }
+
+        #smooch {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            opacity: 0;
+            z-index: 10;
+            pointer-events: none;
+            filter: drop-shadow(5px 15px 10px rgba(0, 0, 0, 0.4));
+            transform: scale(0.5) rotate(-15deg);
+        }
+
+        #flowers {
+            position: absolute;
+            width: 280px;
+            height: 350px;
+            bottom: -400px;
+            z-index: 8;
+            filter: drop-shadow(0 20px 20px rgba(0,0,0,0.6));
+            transform-origin: center bottom;
+            transform: scale(0.5) rotate(-20deg);
+            will-change: transform, bottom;
+        }
+
+        @keyframes sway {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1) rotate(3deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .sway-animation {
+            animation: sway 3s ease-in-out infinite;
+        }
+
+        #message {
+            position: absolute;
+            top: 15%;
+            opacity: 0;
+            z-index: 6;
+            font-family: 'Trade Winds', sans-serif;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        h1.advanced-title {
+            position: relative;
+            font-size: 5vmin;
+            line-height: 1;
+            margin: 0;
+        }
+
+        .the-w, .the-star {
+            font-size: 30vmin;
+            display: inline-block;
+            color: var(--title-highlight);
+            text-shadow: 2px 2px 15px rgba(216, 27, 96, 0.4);
+            will-change: transform, scale, color;
+        }
+
+        .rest-title {
+            font-size: 10vmin;
+            z-index: 1;
+            position: absolute;
+            top: 34%;
+            left: 47%;
+            display: flex;
+            flex-direction: column;
+            color: #ffb6c1;
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.8);
+            clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+            opacity: 0; 
+        }
+
+        .prefix {
+            scale: 0.5;
+            translate: -20% 40%;
+            color: #d81b60;
+        }
+
+        @media (max-width: 600px) {
+            #flowers { width: 220px; height: 280px; }
+            #smooch { width: 180px; height: 180px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1 id="tap-text">Tap</h1>
+
+    <div id="scene">
+        
+        <div id="room-glow"></div>
+        <div id="candle-container"></div>
+
+        <div id="message">
+            <h1 class="advanced-title">
+                <span class='the-w'>W</span>
+                <span class='the-star'>
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em" style="vertical-align: text-bottom;">
+                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+                    </svg>
+                </span>
+                <span class="rest-title">
+                    <span class="prefix">Happy</span>
+                    <span class="rest">omen's Day</span>
+                </span>
+            </h1>
+        </div>
+        
+        <div id="smooch">
+            <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 20 50 Q 50 35 80 50 Q 50 52 20 50 Z" fill="#e08b78" />
+                <path d="M 20 52 Q 50 75 80 52 Q 50 55 20 52 Z" fill="#d97a66" />
+                <path d="M 20 51 Q 50 54 80 51" stroke="#a85040" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <div id="flowers">
+            <svg viewBox="0 0 200 250" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 40 100 L 100 240 L 160 100 Z" fill="#e2e8f0" />
+                <path d="M 100 120 L 100 200 M 80 110 L 95 200 M 120 110 L 105 200 M 60 120 L 90 200 M 140 120 L 110 200" stroke="#4ade80" stroke-width="6" stroke-linecap="round" />
+                <circle cx="65" cy="115" r="15" fill="#22c55e" />
+                <circle cx="135" cy="115" r="15" fill="#22c55e" />
+                <circle cx="100" cy="90" r="18" fill="#16a34a" />
+                <g transform="translate(60, 85)">
+                    <circle cx="0" cy="0" r="25" fill="#f472b6" />
+                    <circle cx="0" cy="0" r="15" fill="#db2777" />
+                    <circle cx="0" cy="0" r="6" fill="#fbcfe8" />
+                </g>
+                <g transform="translate(140, 85)">
+                    <circle cx="0" cy="0" r="22" fill="#fb923c" />
+                    <circle cx="0" cy="0" r="12" fill="#ea580c" />
+                    <circle cx="0" cy="0" r="5" fill="#ffedd5" />
+                </g>
+                <g transform="translate(100, 50)">
+                    <circle cx="0" cy="0" r="28" fill="#d81b60" />
+                    <circle cx="0" cy="0" r="16" fill="#9d174d" />
+                    <circle cx="0" cy="0" r="7" fill="#fce7f3" />
+                </g>
+                <path d="M 35 120 L 100 240 L 165 120 Q 100 150 35 120 Z" fill="#f8fafc" filter="drop-shadow(0 -2px 5px rgba(0,0,0,0.1))" />
+                <path d="M 80 180 Q 100 190 120 180 Q 100 210 80 180 Z" fill="#f472b6" />
+                <path d="M 100 185 L 85 220 M 100 185 L 115 220" stroke="#f472b6" stroke-width="8" stroke-linecap="round" />
+            </svg>
+        </div>
+
+        <svg id="guy" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <g id="body-group">
+                <rect x="85" y="140" width="30" height="40" fill="var(--skin)" />
+                <path d="M 30 220 Q 100 140 170 220" fill="var(--shirt)" />
+                <path d="M 45 100 Q 100 10 155 100" fill="var(--hair)" />
+                <ellipse cx="100" cy="110" rx="45" ry="55" fill="var(--skin)" />
+                <ellipse cx="65" cy="125" rx="12" ry="7" fill="var(--blush)" class="blush"/>
+                <ellipse cx="135" cy="125" rx="12" ry="7" fill="var(--blush)" class="blush"/>
+                <path d="M 40 90 Q 60 35 110 45 Q 150 40 160 90 Q 135 55 100 65 Q 65 70 40 90" fill="var(--hair)" />
+                <path d="M 85 47 Q 100 70 75 80 Q 95 60 110 45" fill="#2a1909" /> 
+                <path d="M 60 90 Q 75 85 85 92" stroke="var(--eye)" stroke-width="4" stroke-linecap="round" fill="transparent"/>
+                <path d="M 115 92 Q 125 85 140 90" stroke="var(--eye)" stroke-width="4" stroke-linecap="round" fill="transparent"/>
+                <g class="eyes-open">
+                    <circle cx="75" cy="105" r="5" fill="var(--eye)" />
+                    <circle cx="125" cy="105" r="5" fill="var(--eye)" />
+                </g>
+                <g class="eyes-closed">
+                    <path d="M 65 105 Q 75 110 85 105" stroke="var(--eye)" stroke-width="3" stroke-linecap="round" fill="transparent"/>
+                    <path d="M 115 105 Q 125 110 135 105" stroke="var(--eye)" stroke-width="3" stroke-linecap="round" fill="transparent"/>
+                </g>
+                <path d="M 100 110 L 95 125 L 100 128" stroke="#d4a373" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="transparent"/>
+                <path class="mouth-smile" d="M 82 140 Q 100 155 118 140" stroke="#b06b6b" stroke-width="3" stroke-linecap="round" fill="transparent"/>
+                <circle class="mouth-kiss" cx="100" cy="142" r="5" stroke="#b06b6b" stroke-width="3" fill="transparent"/>
+            </g>
+        </svg>
+    </div>
+
+    <template id="candle-template">
+        <div class="bg-candle">
+            <div class="css-flame"></div>
+            <svg viewBox="0 0 141.166 136.763" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+                <defs>
+                    <linearGradient id="b"><stop offset="0" stop-color="#321007"/><stop offset=".294" stop-color="#7e4417"/><stop offset=".542" stop-color="#c0752d"/><stop offset="1" stop-color="#f7ef6f"/></linearGradient>
+                    <linearGradient id="c"><stop offset="0" stop-color="#bb9c46" stop-opacity=".212"/><stop offset=".222" stop-color="#433819" stop-opacity="0"/><stop offset="1" stop-color="#020201" stop-opacity=".192"/></linearGradient>
+                    <linearGradient gradientTransform="matrix(1 0 0 1.27083 0 -42.037)" gradientUnits="userSpaceOnUse" y2="157" x2="325.857" y1="138.104" x1="325.857" id="j" xlink:href="#a"/>
+                    <linearGradient id="a"><stop offset="0" stop-color="#7e4417" stop-opacity="0"/><stop offset="1" stop-color="#220404"/></linearGradient>
+                    <radialGradient xlink:href="#b" id="h" cx="322.264" cy="150.306" fx="322.264" fy="150.306" r="25.495" gradientTransform="matrix(8.6617 0 0 2.52296 -2469.086 -221.95)" gradientUnits="userSpaceOnUse"/>
+                    <radialGradient xlink:href="#c" id="i" cx="1330.067" cy="1011.201" fx="1329.597" fy="991.312" r="65.761" gradientTransform="matrix(.40238 -.0005 .00014 .11177 -213.295 -9.579)" gradientUnits="userSpaceOnUse"/>
+                    <radialGradient xlink:href="#d" id="g" cx="321.813" cy="87.115" fx="321.813" fy="87.115" r="43.354" gradientTransform="matrix(1.0667 0 0 1.0667 -194.42 43.2)" gradientUnits="userSpaceOnUse"/>
+                    <linearGradient id="d"><stop offset="0" stop-color="#58450a"/><stop offset="1" stop-color="#58450a" stop-opacity="0"/></linearGradient>
+                    <radialGradient xlink:href="#d" id="e" cx="321.813" cy="87.115" fx="321.813" fy="87.115" r="28.999" gradientTransform="translate(-170.83 66.743)" gradientUnits="userSpaceOnUse"/>
+                    <radialGradient xlink:href="#d" id="f" cx="321.813" cy="87.115" fx="321.813" fy="87.115" r="59.505" gradientTransform="matrix(1.18617 0 0 1.09185 -232.869 39.512)" gradientUnits="userSpaceOnUse"/>
+                </defs>
+                <g transform="translate(-78.274 -69.658)">
+                    <ellipse cx="148.857" cy="134.629" rx="70.583" ry="64.97" fill="url(#f)" paint-order="stroke fill markers"/>
+                    <ellipse ry="46.246" rx="46.246" cy="136.125" cx="148.857" opacity=".149" fill="url(#g)" paint-order="stroke fill markers"/>
+                    <g transform="translate(-172.956 49.01)">
+                        <path d="M321.421 92.595c-.63 0-1.23.014-1.818.034-13.035.363-22.33 3.516-23.017 8.509-.73 5.299-.09 12.27-.022 18.442l.466 37.363h49.407l.466-37.363c.077-6.172.708-13.143-.022-18.442-.688-4.993-9.982-8.146-23.017-8.509a51.726 51.726 0 0 0-1.818-.034l-.313.002-.312-.002z" fill="url(#h)" paint-order="stroke fill markers"/>
+                        <path d="M303.332 104.585s-1.042-.75-1.601-.251c-.56.499.173.971.173.971 4.559 2.327 11.72 3.6 19.29 3.602a65.665 65.665 0 0 0 4.141-.133s.575-.061.549-.586c-.026-.525-.83-.477-.83-.477-.972.044-1.949.074-2.929.074-7.27-.002-14.001-1.109-18.793-3.2zM342.298 103.62c-2.599 1.555-4.753 2.376-7.198 2.833 0 0-1.231-.034-1.396.697-.165.731.701.692.701.692 2.892-.409 6.667-1.573 8.635-3.223.323-.187.446-.602.234-.887-.211-.286-.72-.26-.976-.111z" fill="#fdfada" fill-opacity=".278" paint-order="stroke fill markers"/>
+                        <ellipse cx="322.045" cy="101.359" rx="21.673" ry="6.409" fill="#daaa49" paint-order="stroke fill markers"/>
+                        <ellipse cx="322.045" cy="102.748" rx="16.043" ry="3.974" fill="#e9dc94" fill-opacity=".427" paint-order="stroke fill markers"/>
+                        <path d="M322.045 94.95c-11.97 0-21.673 2.87-21.673 6.41.007.517.228 1.033.655 1.535 2.381-3.21 11.054-5.119 21.018-5.123 9.96.004 18.63 1.91 21.018 5.118.426-.5.646-1.015.655-1.53 0-3.54-9.703-6.41-21.673-6.41z" fill="url(#i)" paint-order="stroke fill markers"/>
+                        <path fill="url(#j)" paint-order="stroke fill markers" d="M297.03 132.83h49.407v24.581H297.03z"/>
+                        <ellipse ry="2.844" rx="10.578" cy="102.748" cx="322.045" fill="#e9dc94" fill-opacity=".427" paint-order="stroke fill markers"/>
+                        <path d="M323.91 101.848c.115 1.828-2.09 1.471-2.879 1.46-.083-.002-.159-.007-.241-.01 1.746 1.43 5.034-.104 3.12-1.45z" fill="#ac7736" fill-opacity=".525" paint-order="stroke fill markers"/>
+                        <path d="M322.045 94.285c.483 0 .85.493.871 1.105l.234 6.799c.021.612-.493.824-1.105.824s-1.126-.212-1.105-.824l.234-6.8c.021-.611.389-1.104.871-1.104z" fill="#181818" paint-order="stroke fill markers"/>
+                    </g>
+                </g>
+            </svg>
+        </div>
+    </template>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        // --- GUGA COMMANDS!: SPAWN MULTIPLE CANDLES DYNAMICALLY ---
+        const candleContainer = document.getElementById('candle-container');
+        const candleTemplate = document.getElementById('candle-template');
+        const numCandles = 10; 
+
+        for (let i = 0; i < numCandles; i++) {
+            const clone = candleTemplate.content.cloneNode(true);
+            const candleDiv = clone.querySelector('.bg-candle');
+            
+            candleDiv.style.left = `${Math.random() * 80 + 10}vw`;
+            candleDiv.style.bottom = `${Math.random() * 20 + 5}vh`;
+            candleDiv.style.transform = `scale(${Math.random() * 0.4 + 0.3})`;
+            
+            const flame = candleDiv.querySelector('.css-flame');
+            flame.style.animationDuration = `${Math.random() * 0.1 + 0.1}s`;
+            
+            candleContainer.appendChild(clone);
+        }
+
+        // --- GUGA COMMANDS!: RESPONSIVE CHECK FOR FLOWERS ON MOBILE ---
+        const isMobile = window.innerWidth <= 600;
+        const targetFlowerPosition = isMobile ? "-15%" : "8%";
+
+
+        // --- GSAP TIMELINE ---
+        const guy = document.getElementById('guy');
+        const tapText = document.getElementById('tap-text');
+        const flowers = document.getElementById('flowers');
+        let hasPlayed = false;
+
+        const tl = gsap.timeline({ paused: true });
+
+        tl.to(guy, {
+            scale: 1,
+            y: 0, 
+            duration: 2.5, 
+            ease: "power2.inOut"
+        })
+        
+        .to(guy, {
+            scale: 4, 
+            y: 200,   
+            duration: 1.5,
+            ease: "power1.inOut"
+        }, "+=0.2") 
+        
+        .to('.mouth-smile', { opacity: 0, duration: 0.2 }, "<")
+        .to('.mouth-kiss', { opacity: 1, duration: 0.2 }, "<")
+        .to('.eyes-open', { opacity: 0, duration: 0.2 }, "<")
+        .to('.eyes-closed', { opacity: 1, duration: 0.2 }, "<")
+        .to('.blush', { opacity: 0.8, duration: 0.5 }, "<")
+
+        .to('#smooch', {
+            opacity: 0.9,
+            scale: 1.2,
+            rotation: 0, 
+            duration: 0.3,
+            ease: "back.out(2)"
+        })
+        .to('#smooch', {
+            opacity: 0,
+            scale: 2, 
+            duration: 0.6,
+            delay: 0.4
+        })
+
+        .to(guy, {
+            scale: 1.2, 
+            y: -50,
+            duration: 1.5,
+            ease: "power2.out"
+        }, "-=0.2")
+        .to('.mouth-kiss', { opacity: 0, duration: 0.2 }, "<")
+        .to('.mouth-smile', { opacity: 1, duration: 0.2 }, "<")
+        .to('.eyes-closed', { opacity: 0, duration: 0.2 }, "<")
+        .to('.eyes-open', { opacity: 1, duration: 0.2 }, "<")
+
+        .to('#flowers', {
+            bottom: targetFlowerPosition,
+            scale: 1,
+            rotation: 0,
+            duration: 1.2,
+            ease: "back.out(1.2)",
+            onComplete: () => {
+                flowers.classList.add('sway-animation');
+            }
+        }, "-=0.5")
+
+        .to('#message', { opacity: 1, duration: 0.1 }, "-=0.8")
+        .fromTo('.the-w', { x: '10%' }, { x: '0%', duration: 0.3, ease: 'none' }, "<")
+        .fromTo('.the-star', { x: '-10%' }, { x: '0%', duration: 0.3, ease: 'none' }, "<")
+        
+        .to('.the-w', { x: '-7vmin', scale: 0.3, duration: 0.4, ease: 'none' }, "+=0.1")
+        .to('.the-star', { 
+            x: '-10vmin',
+            scale: 0.3, 
+            color: '#f472b6', 
+            duration: 0.4, 
+            ease: 'none' 
+        }, "<")
+        .fromTo('.rest-title', 
+            { clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)', x: '-60%', y: '-50%', opacity: 0 },
+            { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', x: '-40%', y: '-50%', opacity: 1, duration: 0.4, ease: 'none' }, 
+            "<"
+        );
+
+        document.body.addEventListener('click', () => {
+            if (!hasPlayed) {
+                hasPlayed = true;
+                gsap.to(tapText, { opacity: 0, duration: 0.3 });
+                tl.play();
+            }
+        });
+
+        gsap.to(guy, {
+            y: "+=15",
+            rotation: 2,
+            duration: 2,
+            repeat: -1,
+            yoyo: true,
+            ease: "sine.inOut"
+        });
+    </script>
+</body>
+</html>
